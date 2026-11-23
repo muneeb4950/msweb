@@ -31,6 +31,14 @@ Options -Indexes
   RedirectMatch 404 ^/src-ui(/|$)
 </IfModule>
 
+# ---- Stray URLs left over from the old site: gone (410), not part of the new site ----
+# There is no real quote page (quotes go through WhatsApp and the form on the homepage), so /get-quote/ is removed too.
+<IfModule mod_alias.c>
+  RedirectMatch 410 ^/sample-page/?$
+  RedirectMatch 410 ^/category/uncategorized(/.*)?$
+  RedirectMatch 410 ^/get-quote/?$
+</IfModule>
+
 # ---- Old root-level guide URLs -> /guides/ (permanent) ----
 # These articles used to live at the site root (the old WordPress-style URLs).
 # 301 keeps any existing links and search rankings pointing at the new address.

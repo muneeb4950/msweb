@@ -1,0 +1,58 @@
+/* Site colour theme: navy #071b2b, dark edge #061A35, lime #9AB91B / #99B81B / #A4C10D, off-white #EFF0F2. Loaded after theme.css. */
+body.lime-theme{--navy:#071b2b;--ink:#071b2b;--gold:#9AB91B;--brass:#6C8312;--paper:#EFF0F2;--stone:#d9dde3;background:#EFF0F2}
+body.lime-theme .bg-bg{background-color:#EFF0F2}
+body.lime-theme .text-navy,body.lime-theme .text-navyDark{color:#071b2b}
+body.lime-theme .bg-navy,body.lime-theme .bg-navy2{background-color:#071b2b}
+body.lime-theme .bg-navyDark{background-color:#061A35}
+body.lime-theme section.bg-gradient-to-br.from-navy{background-color:#071b2b!important;background-image:linear-gradient(rgba(154,185,27,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(154,185,27,.06) 1px,transparent 1px)!important;background-size:48px 48px}
+body.lime-theme section.bg-gradient-to-br.from-navy h1{color:#EFF0F2}
+body.lime-theme section.bg-gradient-to-br.from-navy .text-goldLight,body.lime-theme section.bg-gradient-to-br.from-navy h1 span,body.lime-theme [class*="from-navy"] .text-gold,body.lime-theme [class*="from-navy"] .text-goldLight,body.lime-theme .bg-navy .text-gold,body.lime-theme .bg-navyDark .text-gold,body.lime-theme footer .text-goldLight{color:#9AB91B}
+body.lime-theme .text-gold,body.lime-theme .tracking-wider.uppercase,body.lime-theme .tracking-widest.uppercase,body.lime-theme [class*="tracking-[0."]{color:#6C8312!important}
+body.lime-theme [class*="from-navy"] .tracking-wider.uppercase,body.lime-theme [class*="from-navy"] [class*="tracking-["]{color:#9AB91B!important}
+body.lime-theme .text-goldLight{color:#9AB91B}
+body.lime-theme .bg-gold,body.lime-theme a.bg-gold,body.lime-theme button.bg-gold{background:#A4C10D!important;color:#071b2b!important}
+body.lime-theme .bg-gold:hover,body.lime-theme a.bg-gold:hover,body.lime-theme .group:hover .group-hover\:bg-goldLight{background:#9AB91B!important}
+body.lime-theme .bg-goldLight{background:#A4C10D}
+body.lime-theme .bg-gradient-to-br.from-goldLight{background-image:linear-gradient(135deg,#A4C10D,#9AB91B)!important;color:#071b2b!important}
+body.lime-theme .bg-bg.rounded-2xl.border{border-left-color:#9AB91B!important}
+body.lime-theme a:focus-visible,body.lime-theme button:focus-visible,body.lime-theme summary:focus-visible{outline-color:#9AB91B}
+body.lime-theme ::selection{background:#A4C10D;color:#071b2b}
+body.lime-theme header.msh{background:#071b2b;border-bottom:1px solid #061A35}
+body.lime-theme .msh-logo b{color:#9AB91B}
+body.lime-theme .msh-nav a:hover,body.lime-theme .msh-nav a.on{color:#A4C10D}
+body.lime-theme .msh-nav .dd{background:#061A35;border-color:rgba(154,185,27,.25)}
+body.lime-theme .msh-nav .dd a:hover{background:rgba(154,185,27,.12);color:#A4C10D}
+body.lime-theme .msh-cta{background:#A4C10D;color:#071b2b!important}
+body.lime-theme .msh-cta:hover{background:#9AB91B}
+body.lime-theme .msh-mp{background:#071b2b;border-top-color:#061A35}
+body.lime-theme .msh-mp a{border-bottom-color:#061A35}
+body.lime-theme .msh-mp a.msh-mc{background:#A4C10D;color:#071b2b}
+body.lime-theme .mscall{background:#A4C10D;color:#071b2b!important}
+body.lime-theme footer.bg-navyDark{background:#061A35!important;border-top:1px solid #071b2b}
+body.lime-theme .msbar{background:#071b2b}
+/* Extra rules for components used on other pages */
+body.lime-theme .mscall{background:#A4C10D;color:#071b2b!important}
+body.lime-theme .mscall:hover{background:#9AB91B}
+body.lime-theme .mscall.mscall-l:hover{background:#EFF0F2;color:#071b2b!important}
+body.lime-theme .msstat{background-image:linear-gradient(180deg,#EFF0F2 0%,#A4C10D 100%)!important;filter:drop-shadow(0 0 12px rgba(164,193,13,.35))!important}
+body.lime-theme .msstat+span{color:#EFF0F2!important}
+body.lime-theme .tw-caret{background:#A4C10D}
+body.lime-theme .msmq{background:#061A35;color:#EFF0F2;border-top-color:#071b2b;border-bottom-color:#071b2b}
+body.lime-theme .msmq li::after{background:#A4C10D}
+body.lime-theme #services .grid>div:hover,body.lime-theme #pricing .grid>div:hover,body.lime-theme #promise .grid>div:hover,body.lime-theme #quality .grid>div:hover{border-color:#A4C10D!important}
+body.lime-theme #services .grid>div:hover h3 a,body.lime-theme #pricing .grid>div:hover h3,body.lime-theme #promise .grid>div:hover h3,body.lime-theme #quality .grid>div:hover h3{color:#6C8312}
+body.lime-theme .mscards>div:hover{border-color:#9AB91B}
+body.lime-theme .mscards h3::after{background:#9AB91B}
+body.lime-theme .rounded-full.border.border-gold\/40{border-color:rgba(154,185,27,.5)}
+body.lime-theme .border-gold,body.lime-theme .hover\:border-gold:hover{border-color:#9AB91B}
+body.lime-theme .border-gold\/30{border-color:rgba(154,185,27,.3)}
+body.lime-theme .border-gold\/40{border-color:rgba(154,185,27,.4)}
+body.lime-theme .border-gold\/50{border-color:rgba(154,185,27,.5)}
+body.lime-theme .bg-gold\/10{background-color:rgba(154,185,27,.1)}
+body.lime-theme .bg-gold\/20{background-color:rgba(154,185,27,.2)}
+body.lime-theme .hover\:text-gold:hover,body.lime-theme .hover\:text-goldLight:hover{color:#9AB91B}
+body.lime-theme .from-goldLight{--tw-gradient-from:#A4C10D var(--tw-gradient-from-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+body.lime-theme .from-gold{--tw-gradient-from:#9AB91B var(--tw-gradient-from-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+body.lime-theme .to-gold,body.lime-theme .to-\[\#0f6573\]{--tw-gradient-to:#9AB91B var(--tw-gradient-to-position)}
+body.lime-theme .msbar a:focus-visible{outline-color:#9AB91B}
+
