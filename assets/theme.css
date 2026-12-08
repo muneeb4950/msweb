@@ -317,3 +317,6 @@ main section h2+p{margin-left:auto;margin-right:auto}
 .mscards>div:hover h3::after{width:72px}
 @media(max-width:639px){.mscards{gap:1rem}.mscards>div{padding:1.25rem}}
 @media(prefers-reduced-motion:reduce){.mscards>div,.mscards h3::after{transition:none!important}.mscards>div:hover{transform:none}}
+
+/* list utilities missing from the compiled Tailwind build */
+.list-disc{list-style:disc}.list-decimal{list-style:decimal}.pl-6{padding-left:1.5rem}.space-y-2>*+*{margin-top:.5rem}
