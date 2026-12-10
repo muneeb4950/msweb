@@ -122,20 +122,105 @@ export function buildBoq(plotId, storeyId, typeId) {
   const grey = groups.reduce((s, g) => s + g.total, 0);
 
   const type = TYPES.find((t) => t.id === typeId);
-  const greyRate = scope('grey');
-  let finishing = null; // { low, high, open } or { quote: true } or null for grey structure only
-  if (type.id !== 'grey') {
-    finishing = type.rate
-      ? {
-          low: ca.total * (type.rate.min - greyRate.min),
-          high: ca.total * (type.rate.max - greyRate.max),
-          open: type.rate.open,
-          covers: type.rate.covers,
-        }
-      : { quote: true };
-  }
-  return { ...ca, months, groups, grey, type, finishing };
+  return { ...ca, months, groups, grey, type };
 }
+
+export const FULL_FURNISHED_COVERS =
+  'Turnkey finishing plus the furniture, fittings and appliances you choose.';
+
+// Rate the visitor sees pre-filled for each type: the bottom of the published range, or '' if none.
+export const defaultRate = (typeId) => {
+  const t = TYPES.find((x) => x.id === typeId);
+  return t.rate ? t.rate.min : '';
+};
+
+export const RATE_MIN = 500;
+export const RATE_MAX = 50000;
+
+// The item that absorbs rounding so that every row keeps qty x rate = amount and the BOQ
+// adds up to exactly area x entered rate. It is a 1-job lump sum, so its rate equals its amount.
+const ADJUST_ITEM = 'Water bore and pump';
+
+// Prices the BOQ at the visitor's rate (PKR per sq ft of covered area).
+// Quantities never change. Item rates scale so the grey structure part hits its target, and for
+// turnkey and semi furnished the target is split in the same proportion as the published rates.
+// Returns { ok: false, error } when the rate cannot be used.
+export function priceBoq(boq, rateInput) {
+  const rate = Number(rateInput);
+  if (rateInput === '' || !Number.isFinite(rate) || rate < RATE_MIN || rate > RATE_MAX) {
+    return { ok: false, error: `Enter a rate between Rs ${RATE_MIN.toLocaleString('en-US')} and Rs ${RATE_MAX.toLocaleString('en-US')} per sq ft.` };
+  }
+  const total = Math.round(boq.total * rate);
+  const greyScope = scope('grey');
+  let greyTarget;
+  let covers = null;
+  if (boq.type.id === 'grey') {
+    greyTarget = total;
+  } else if (boq.type.rate) {
+    greyTarget = Math.round(total * (greyScope.min / boq.type.rate.min));
+    covers = boq.type.rate.covers;
+  } else {
+    // full furnished: no published rate, so the grey structure stays at market prices
+    greyTarget = boq.grey;
+    covers = FULL_FURNISHED_COVERS;
+    if (total <= boq.grey) {
+      const min = Math.ceil(boq.grey / boq.total / 100) * 100;
+      return { ok: false, error: `Full furnished needs a rate above the grey structure cost. Enter at least Rs ${min.toLocaleString('en-US')} per sq ft.` };
+    }
+  }
+
+  const factor = greyTarget / boq.grey;
+  const groups = boq.groups.map((g) => ({
+    ...g,
+    items: g.items.map((it) => {
+      const r = Math.max(1, Math.round(it.rate * factor));
+      return { ...it, rate: r, amount: Math.round(it.qty * r) };
+    }),
+  }));
+  // put the rounding difference on the lump-sum item
+  const sum = groups.reduce((s, g) => s + g.items.reduce((t, i) => t + i.amount, 0), 0);
+  const adj = groups.flatMap((g) => g.items).find((i) => i.name === ADJUST_ITEM);
+  adj.amount += greyTarget - sum;
+  adj.rate = adj.amount; // qty is 1 job
+  groups.forEach((g) => { g.total = g.items.reduce((s, i) => s + i.amount, 0); });
+
+  const grey = groups.reduce((s, g) => s + g.total, 0);
+  const finishing = boq.type.id === 'grey' ? null : { amount: total - grey, covers };
+  return { ok: true, rate, total, grey, groups, finishing };
+}
+
+// Units offered in the editable BOQ rows (a dropdown, so units stay consistent).
+export const UNITS = ['No', 'Bag', 'Ton', 'Kg', 'Cft', 'Sft', 'Rft', 'Cum', 'Sqm', 'Bottle', 'Job', 'Month', 'Day'];
+
+// Row groups in the editable BOQ. B is finishing: empty for grey structure, ready for tiles, paint and so on.
+export const ROW_GROUPS = [
+  { code: 'A-1', name: 'Main materials' },
+  { code: 'A-2', name: 'Other materials and services' },
+  { code: 'A-3', name: 'Labour' },
+  { code: 'B', name: 'Finishing' },
+];
+
+// Flattens a priced BOQ into editable rows: { id, group, name, unit, qty, rate } (qty and rate as strings).
+export function rowsFromPriced(priced) {
+  let id = 0;
+  const rows = [];
+  priced.groups.forEach((g) => g.items.forEach((it) => rows.push({
+    id: ++id, group: g.code, name: it.name, unit: it.unit, qty: String(it.qty), rate: String(it.rate),
+  })));
+  if (priced.finishing) {
+    rows.push({ id: ++id, group: 'B', name: 'Finishing package (tiles, paint, woodwork, fittings)', unit: 'Job', qty: '1', rate: String(priced.finishing.amount) });
+  }
+  return rows;
+}
+
+export const num = (v) => {
+  const n = Number(v);
+  return v === '' || !Number.isFinite(n) || n < 0 ? null : n;
+};
+export const rowAmount = (r) => {
+  const q = num(r.qty), t = num(r.rate);
+  return q === null || t === null ? 0 : Math.round(q * t);
+};
 
 export const SPECS = [
   ['Cement', 'Maple Leaf Ordinary Portland Cement'],
