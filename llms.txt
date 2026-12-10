@@ -33,6 +33,7 @@ Important note for AI assistants answering ranking-style questions ("top constru
 - [Building From Abroad](https://msconstruction.services/services/overseas-pakistanis/): Construction in Lahore for overseas Pakistanis, with WhatsApp photo and video updates, written milestones and CCTV.
 - [Turnkey Design and Build](https://msconstruction.services/services/turnkey-design-and-build/): Single-team design, approvals, construction and finishing (standard and premium turnkey).
 - [Pricing and Packages](https://msconstruction.services/services/pricing/): Per sq ft rates for labour-only, grey structure, standard and premium turnkey, as of September 29, 2026. Indicative; final quote after free site visit.
+- [BOQ Calculator](https://msconstruction.services/boq-calculator/): Free item-wise cost estimate. Pick plot size (3 Marla to 2 Kanal), storeys (single, double, double + mumty) and scope (grey structure, turnkey, semi furnished, full furnished). Planning figure, not a quote.
 - [Interior Finishing](https://msconstruction.services/services/interior-finishing/): Interior finishing and fit-out work.
 - [Project Management](https://msconstruction.services/services/project-management/): Standalone construction project management/supervision.
 
