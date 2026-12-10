@@ -9,7 +9,7 @@ let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 
 async function boot(file) {
-  const dom = new JSDOM(page(file).replace(/<script[^>]*src=[^>]*><\/script>/g, ''), { runScripts: 'outside-only', pretendToBeVisual: true });
+  const dom = new JSDOM(page(file).replace(/<script[^>]*src=[^>]*><\/script>/g, ''), { url: 'https://example.test/' + file, runScripts: 'outside-only', pretendToBeVisual: true });
   dom.window.eval(js);
   await tick();
   return dom.window;
@@ -58,9 +58,9 @@ ok(count >= 80, `finder indexed ${count} areas from the page`);
 w = await boot('boq-calculator/index.html');
 const d = w.document;
 ok(!!d.querySelector('.msw-boq'), 'BOQ generator renders on /boq-calculator/');
-ok(['boq-plot', 'boq-storey', 'boq-type'].every((id) => d.getElementById(id)?.tagName === 'SELECT'), 'plot, storeys and type are dropdowns');
+ok(['boq-plot', 'boq-storey', 'boq-type', 'boq-grade'].every((id) => d.getElementById(id)?.tagName === 'SELECT'), 'plot, storeys, type and grade are dropdowns');
 const rateEl = d.getElementById('boq-rate');
-ok(rateEl && rateEl.type === 'number' && d.querySelector('label[for="boq-rate"]').textContent.includes('per sq ft'), 'rate is a number input labelled per sq ft');
+ok(rateEl && rateEl.type === 'number' && rateEl.value === '' && d.querySelector('label[for="boq-rate"]').textContent.includes('per sq ft'), 'rate is an optional number input, empty by default');
 const num = (s) => Number(String(s).replace(/[^\d]/g, ''));
 const meta = () => [...d.querySelectorAll('.msw-boq-meta strong')].map((e) => e.textContent);
 const grandNum = () => num(d.querySelector('.msw-boq-total .msw-result-value')?.textContent || '');
@@ -68,73 +68,107 @@ const pick = async (id, v) => { const el = d.getElementById(id); el.value = v; e
 const rowsOf = (code) => [...d.querySelectorAll(`.msw-boq-group[data-group="${code}"] tbody tr`)];
 const allRows = () => [...d.querySelectorAll('.msw-boq-group tbody tr')];
 const cell = (tr, i) => tr.querySelectorAll('td')[i];
+const rowByName = (name) => allRows().find((tr) => cell(tr, 0).querySelector('input').value === name);
+const rateIn = (tr) => cell(tr, 3).querySelector('input');
 const amountOf = (tr) => num(tr.querySelector('.msw-amt').textContent);
-const groupHead = (code) => num(d.querySelector(`.msw-boq-group[data-group="${code}"] .msw-boq-group-head strong`).textContent);
-// every row: qty x rate = amount; every group adds up; grand total = sum of rows (+ overhead + profit)
-const consistent = (expectSubtotal) => {
-  const rowsOk = allRows().every((tr) => {
-    const q = Number(cell(tr, 2).querySelector('input').value), r = Number(cell(tr, 3).querySelector('input').value);
-    return Math.round(q * r) === amountOf(tr);
-  });
-  const groupsOk = ['A-1', 'A-2', 'A-3', 'B'].every((c) => rowsOf(c).reduce((s, tr) => s + amountOf(tr), 0) === groupHead(c));
+const groupSub = (code) => num(d.querySelector(`.msw-boq-group[data-group="${code}"] tfoot td:nth-child(2)`).textContent);
+const groupsPresent = () => [...d.querySelectorAll('.msw-boq-group')].map((g) => g.dataset.group);
+const compareRows = () => [...d.querySelectorAll('.msw-boq-compare tbody tr')].map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent));
+// every row: qty x rate = amount; every group subtotal adds up; the total is the sum of the rows
+const consistent = (expect) => {
+  const rowsOk = allRows().every((tr) => Math.round(Number(cell(tr, 1).querySelector('input').value) * Number(rateIn(tr).value)) === amountOf(tr));
+  const groupsOk = groupsPresent().every((c) => rowsOf(c).reduce((s, tr) => s + amountOf(tr), 0) === groupSub(c));
   const sub = allRows().reduce((s, tr) => s + amountOf(tr), 0);
-  return rowsOk && groupsOk && (expectSubtotal === undefined || sub === expectSubtotal);
+  return rowsOk && groupsOk && (expect === undefined || sub === expect);
 };
 
-ok(rateEl.value === '2900' && meta()[1] === '2,030 sft', `defaults: 5 Marla double, grey rate pre-filled -> ${rateEl.value}, ${meta()[1]}`);
-ok(consistent(2030 * 2900) && grandNum() === 2030 * 2900, 'starting BOQ adds up to 2,030 x 2,900 with 0% overhead and profit');
-ok(rowsOf('B').length === 0 && !!d.querySelector('.msw-boq-group[data-group="B"] .msw-add'), 'grey structure: finishing group is empty but has an Add row button');
-ok(allRows().every((tr) => tr.querySelector('input[type="text"]') && tr.querySelector('select') && tr.querySelectorAll('input[type="number"]').length === 2), 'every row has editable description, unit dropdown, qty and rate');
+// defaults match the 5 Marla sheet
+ok(meta().join(' | ') === "5 Marla (25' x 45') | 2,250 Sq. Ft. | G + 1 (Double) | Grey structure | December 2026 | Standard Grade", `sheet header -> ${meta().join(' | ')}`);
+ok(groupSub('A-1') === 3804000 && groupSub('A-2') === 1365225 && groupSub('A-3') === 1372500, 'subtotals A-1 3,804,000 / A-2 1,365,225 / A-3 1,372,500');
+ok(consistent(6541725) && grandNum() === 6541725, 'TOTAL COST (Standard Grade) = Rs 6,541,725');
+ok(/Cost per Sq\. Ft\. Rs 2,907/.test(d.querySelector('.msw-boq-total').textContent), 'cost per sq ft 2,907');
+let cmp = compareRows();
+ok(cmp[0][0] === 'Economical' && cmp[0][1] === '2,700' && cmp[0][3] === '6,075,000', `Economical 2,700 -> 6,075,000 (${cmp[0].join(' ')})`);
+ok(cmp[1][0] === 'Standard Grade (This BOQ)' && cmp[1][3] === '6,541,725', 'Standard marked as This BOQ');
+ok(cmp[2][0] === 'Premium' && cmp[2][1] === '3,500' && cmp[2][3] === '7,875,000', 'Premium 3,500 -> 7,875,000');
+ok(cmp.length === 3, 'no extra comparison row while the BOQ is unedited');
+ok(!groupsPresent().includes('B'), 'grey structure has no finishing table');
+ok(allRows().every((tr) => tr.querySelector('input[type="text"]') && tr.querySelector('select') && tr.querySelectorAll('input[type="number"]').length === 2), 'every row has editable item, qty, unit and rate');
 
-// edit a quantity
-const bricks = rowsOf('A-1')[0];
-await type(w, cell(bricks, 2).querySelector('input'), '40000');
-ok(amountOf(bricks) === 40000 * Number(cell(bricks, 3).querySelector('input').value), 'editing bricks qty updates its amount');
-ok(consistent() && grandNum() === allRows().reduce((s, tr) => s + amountOf(tr), 0), 'group and grand totals follow the edit');
+// grades
+await pick('boq-grade', 'economical');
+ok(consistent(6075000) && grandNum() === 6075000 && meta()[5] === 'Economical', 'Economical grade rebuilds the BOQ to 6,075,000');
+await pick('boq-grade', 'premium');
+ok(consistent(7875000), 'Premium grade rebuilds the BOQ to 7,875,000');
+await pick('boq-grade', 'standard');
 
-// add a finishing row
-d.querySelector('.msw-boq-group[data-group="B"] .msw-add').click(); await tick();
-const tile = rowsOf('B')[0];
-await type(w, cell(tile, 0).querySelector('input'), 'Floor tiles, supply and fix');
-const unitSel = cell(tile, 1).querySelector('select'); unitSel.value = 'Sft'; unitSel.dispatchEvent(new w.Event('change', { bubbles: true })); await tick();
-await type(w, cell(rowsOf('B')[0], 2).querySelector('input'), '1800');
-await type(w, cell(rowsOf('B')[0], 3).querySelector('input'), '250');
-ok(amountOf(rowsOf('B')[0]) === 450000 && groupHead('B') === 450000, 'added tile row: 1,800 sft x 250 = 4,50,000');
+// the visitor's own prices
+w.localStorage.clear();
+const cement = rowByName('Cement');
+const cementQty = Number(cell(cement, 1).querySelector('input').value);
+await type(w, rateIn(cement), '1400');
+ok(amountOf(rowByName('Cement')) === cementQty * 1400 && rowByName('Cement').classList.contains('msw-custom'), 'new cement price updates its amount and is highlighted');
+ok(consistent(6541725 - cementQty * 150), 'total follows the new cement price');
+ok(JSON.parse(w.localStorage.getItem('msc-boq-prices')).Cement === 1400, 'price is saved on the device');
+ok(compareRows().some((r) => r[0] === 'Your BOQ'), 'comparison shows a Your BOQ row once prices change');
+await pick('boq-plot', '10m');
+ok(meta()[1] === '4,550 Sq. Ft.' && rateIn(rowByName('Cement')).value === '1400' && rowByName('Cement').classList.contains('msw-custom'), 'own price stays after changing to 10 Marla (35 x 65 x 2 = 4,550)');
+await pick('boq-grade', 'premium');
+ok(rateIn(rowByName('Cement')).value === '1400' && consistent(), 'own price stays after changing grade, and the BOQ still adds up');
+rowByName('Cement').querySelector('.msw-undo').click(); await tick();
+ok(!rowByName('Cement').classList.contains('msw-custom') && w.localStorage.getItem('msc-boq-prices') === null, 'undo puts the market price back and clears storage');
+await type(w, rateIn(rowByName('Steel Grade-60')), '240000');
+await type(w, rateIn(rowByName('Bricks')), '22');
+ok(d.querySelectorAll('tr.msw-custom').length === 2, 'two own prices highlighted');
+[...d.querySelectorAll('.msw-reset')].find((b) => b.textContent.includes('market prices')).click(); await tick();
+ok(d.querySelectorAll('tr.msw-custom').length === 0 && w.localStorage.getItem('msc-boq-prices') === null, 'Reset all to market prices clears every own price');
+await pick('boq-plot', '5m');
+await pick('boq-grade', 'standard');
+ok(grandNum() === 6541725, 'back to the 5 Marla sheet total');
 
-// delete a row
-const before = allRows().length, sub0 = allRows().reduce((s, tr) => s + amountOf(tr), 0);
-const guard = rowsOf('A-2').find((tr) => cell(tr, 0).querySelector('input').value === 'Guard salary');
-const guardAmt = amountOf(guard);
-guard.querySelector('.msw-del').click(); await tick();
+// quantities, added rows, deletes, overhead and profit
+const bricks = rowByName('Bricks');
+await type(w, cell(bricks, 1).querySelector('input'), '40000');
+ok(amountOf(rowByName('Bricks')) === 40000 * 24, 'editing bricks qty updates its amount');
+d.querySelector('.msw-boq-group[data-group="A-2"] .msw-add').click(); await tick();
+const added = rowsOf('A-2').find((tr) => cell(tr, 0).querySelector('input').value === '');
+await type(w, cell(added, 0).querySelector('input'), 'Boundary wall');
+await type(w, cell(rowByName('Boundary wall'), 1).querySelector('input'), '2');
+await type(w, rateIn(rowByName('Boundary wall')), '100000');
+ok(amountOf(rowByName('Boundary wall')) === 200000 && consistent(), 'added row: 2 x 100,000 = 200,000 and totals follow');
+const before = allRows().length, sub0 = allRows().reduce((s, tr) => s + amountOf(tr), 0), guardAmt = amountOf(rowByName('Guard Salary'));
+rowByName('Guard Salary').querySelector('.msw-del').click(); await tick();
 ok(allRows().length === before - 1 && allRows().reduce((s, tr) => s + amountOf(tr), 0) === sub0 - guardAmt, 'deleting a row removes it and its amount');
-
-// overhead and profit
 const subtotal = allRows().reduce((s, tr) => s + amountOf(tr), 0);
 await type(w, d.getElementById('boq-oh'), '5');
 await type(w, d.getElementById('boq-pr'), '10');
 ok(grandNum() === subtotal + Math.round(subtotal * 0.05) + Math.round(subtotal * 0.10), `overhead 5% + profit 10% on subtotal -> ${grandNum()}`);
+await type(w, d.getElementById('boq-oh'), '0');
+await type(w, d.getElementById('boq-pr'), '0');
+[...d.querySelectorAll('.msw-reset')].find((b) => b.textContent.includes('Undo row edits')).click(); await tick();
+ok(consistent(6541725) && !rowByName('Boundary wall'), 'undo row edits restores the starting rows');
 
-// reset and rebuild
-d.querySelector('.msw-reset').click(); await tick();
-ok(rowsOf('B').length === 0 && consistent(2030 * 2900), 'reset restores the starting rows');
+// typed rate overrides the grade
+await type(w, rateEl, '3000');
+ok(consistent(2250 * 3000) && meta()[5] === 'Custom rate', 'rate 3,000 makes the BOQ add up to 2,250 x 3,000');
+await type(w, rateEl, '100');
+ok(!!d.querySelector('.msw-boq .msw-error') && allRows().length > 0, 'out-of-range rate shows an error and keeps the rows');
 await type(w, rateEl, '');
-ok(!!d.querySelector('.msw-boq .msw-error') && allRows().length > 0, 'empty rate shows an error and keeps the rows');
-await type(w, rateEl, '3250');
-ok(consistent(2030 * 3250), 'typed rate 3,250 rebuilds a BOQ that adds up to 2,030 x 3,250');
+ok(consistent(6541725) && !d.querySelector('.msw-boq .msw-error'), 'clearing the rate goes back to the grade');
+
+// other types and storeys
 await pick('boq-storey', 'double-mumty');
 await pick('boq-plot', '1k');
 await pick('boq-type', 'turnkey');
-ok(rateEl.value === '4000' && meta()[1] === '8,350 sft', 'turnkey resets the rate to 4,000; 1 Kanal double + mumty = 8,350 sft');
-ok(consistent(8350 * 4000) && rowsOf('B').length === 1, 'turnkey BOQ adds up and includes a finishing package row');
-const greyPart = ['A-1', 'A-2', 'A-3'].reduce((s, c) => s + groupHead(c), 0);
-ok(greyPart === Math.round(8350 * 4000 * 2900 / 4000), `turnkey grey part follows the published 2,900 of 4,000 split -> ${greyPart}`);
+ok(meta()[1] === '9,250 Sq. Ft.', '1 Kanal double + mumty = 50 x 90 x 2 + 250 = 9,250 sft');
+ok(consistent() && rowsOf('B').length === 1 && groupSub('B') === 9250 * 1100, 'turnkey adds a finishing row of 9,250 x (4,000 - 2,900)');
 await pick('boq-type', 'full');
-ok(rateEl.value === '' && !!d.querySelector('.msw-boq .msw-error'), 'full furnished starts empty and asks for a rate');
+ok(!groupsPresent().includes('B') || rowsOf('B').length === 0, 'full furnished: finishing quoted separately, no package row');
 await type(w, rateEl, '1000');
 ok(/at least Rs/.test(d.querySelector('.msw-boq .msw-error').textContent), 'full furnished below grey cost explains the minimum');
 await type(w, rateEl, '9000');
-ok(consistent(8350 * 9000), 'full furnished at 9,000 adds up');
-ok(decodeURIComponent(d.querySelector('.msw-boq-actions a').getAttribute('href')).includes('Full furnished, about 8,350 sq ft covered. Grand total Rs'), 'WhatsApp message carries selections and grand total');
+ok(consistent(9250 * 9000), 'full furnished at 9,000 adds up');
+ok(decodeURIComponent(d.querySelector('.msw-boq-actions a').getAttribute('href')).includes("1 Kanal (50' x 90'), G + 1 (Double) + Mumty, Full furnished, 9,250 sq ft covered, Custom rate. Total Rs"), 'WhatsApp message carries selections and total');
 
 // --- other pages are untouched by the bundle
 w = await boot('index.html');

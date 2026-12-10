@@ -132,7 +132,7 @@ addEventListener('load',function(){setTimeout(go,6000);});
   "@id": "https://msconstruction.services/boq-calculator/#app",
   "name": "House Construction BOQ Generator for Lahore",
   "url": "https://msconstruction.services/boq-calculator/",
-  "description": "Free bill of quantities generator for house construction in Lahore. Start from plot size, storeys, project type and a rate per sq ft, then edit every item and add overhead and profit to get a total in PKR.",
+  "description": "Free bill of quantities generator for house construction in Lahore. Start from plot size, storeys, project type and grade, change the price of any item, and add overhead and profit to get a total in PKR.",
   "applicationCategory": "BusinessApplication",
   "applicationSubCategory": "Construction cost estimator",
   "operatingSystem": "Any",
@@ -311,11 +311,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="max-w-4xl mx-auto px-5 sm:px-6">
     <h2 class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out font-heading text-2xl sm:text-3xl font-extrabold text-navy mb-3 tracking-tight">How to use the BOQ generator</h2>
     <div class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out w-16 h-[3px] bg-gold mb-8 rounded-full"></div>
-    <p class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out text-slate-600 text-[15px] sm:text-base leading-relaxed mb-4">Pick your plot size, storeys, project type and a rate per sq ft to load a starting BOQ, or clear the rows and enter your own. Then:</p>
+    <p class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out text-slate-600 text-[15px] sm:text-base leading-relaxed mb-4">Pick your plot size, storeys, project type and grade to load an item-wise BOQ at Lahore market prices. You can also type your own rate per sq ft. Then:</p>
     <ol class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out list-decimal pl-6 space-y-2 text-slate-600 text-[15px] sm:text-base leading-relaxed mb-6">
       <li><strong>Describe the work.</strong> Enter one item per row, such as foundation excavation, slab concrete, or internal wall plaster. Specify whether the rate includes materials, labour, or both.</li>
       <li><strong>Enter the quantity and unit.</strong> Use measurements from your drawings. For example, enter reinforcement steel in kilograms and floor tiling in square feet.</li>
-      <li><strong>Add your quoted rate in PKR.</strong> Use a recent quote from your Lahore supplier or contractor. Check that the rate uses the same unit as the quantity.</li>
+      <li><strong>Add your quoted rate in PKR.</strong> Type the price your Lahore supplier or contractor quoted for any item, such as cement per bag or steel per ton. Check that the rate uses the same unit as the quantity. Your prices are highlighted, saved on your device and kept when you change plot size, storeys, type or grade.</li>
       <li><strong>Review your estimate.</strong> The generator multiplies each quantity by its rate and adds the amounts to produce a subtotal. Enter any overhead and profit percentages that apply to see the grand total.</li>
     </ol>
   </div>
@@ -361,7 +361,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="max-w-4xl mx-auto px-5 sm:px-6">
     <h2 class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out font-heading text-2xl sm:text-3xl font-extrabold text-navy mb-3 tracking-tight">Project Types and Starting Rates</h2>
     <div class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out w-16 h-[3px] bg-gold mb-8 rounded-full"></div>
-    <p class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out text-slate-600 text-[15px] sm:text-base leading-relaxed mb-4">The generator’s starting BOQ uses our published <a href="/services/pricing/" class="text-navy font-semibold underline decoration-gold decoration-2 underline-offset-2 hover:text-gold transition">rate card</a>. You can change the rate, and every row, to match your own quotes. To see what each scope covers, read our <a href="/services/grey-structure/" class="text-navy font-semibold underline decoration-gold decoration-2 underline-offset-2 hover:text-gold transition">grey structure</a> and <a href="/services/house-construction/" class="text-navy font-semibold underline decoration-gold decoration-2 underline-offset-2 hover:text-gold transition">turnkey house construction</a> pages.</p>
+    <p class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out text-slate-600 text-[15px] sm:text-base leading-relaxed mb-4">The generator’s starting BOQ uses our published <a href="/services/pricing/" class="text-navy font-semibold underline decoration-gold decoration-2 underline-offset-2 hover:text-gold transition">rate card</a>. You can change the grade, the rate and the price of every item to match your own quotes. To see what each scope covers, read our <a href="/services/grey-structure/" class="text-navy font-semibold underline decoration-gold decoration-2 underline-offset-2 hover:text-gold transition">grey structure</a> and <a href="/services/house-construction/" class="text-navy font-semibold underline decoration-gold decoration-2 underline-offset-2 hover:text-gold transition">turnkey house construction</a> pages.</p>
     <div class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out overflow-x-auto rounded-2xl border border-amber-100 shadow-md shadow-slate-900/5 mb-6">
       <table class="w-full text-left text-sm sm:text-[15px]">
         <thead class="bg-navy text-white"><tr><th scope="col" class="px-5 py-4 font-heading font-bold">Project type</th><th scope="col" class="px-5 py-4 font-heading font-bold">Starting rate</th><th scope="col" class="px-5 py-4 font-heading font-bold">What it covers</th></tr></thead>
@@ -373,6 +373,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </tbody>
       </table>
     </div>
+    <h3 class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out font-heading text-xl font-extrabold text-navy mb-3 mt-10">Grades: Economical, Standard and Premium</h3>
+    <p class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out text-slate-600 text-[15px] sm:text-base leading-relaxed mb-4">The Standard grade is our itemised BOQ at Lahore market prices. Economical and Premium change every item rate in the same proportion. For a 5 Marla double storey grey structure (2,250 sq ft) the three grades come to:</p>
+    <div class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out overflow-x-auto rounded-2xl border border-amber-100 shadow-md shadow-slate-900/5 mb-6">
+      <table class="w-full text-left text-sm sm:text-[15px]">
+        <thead class="bg-navy text-white"><tr><th scope="col" class="px-5 py-4 font-heading font-bold">Grade</th><th scope="col" class="px-5 py-4 font-heading font-bold">Rate per sq ft</th><th scope="col" class="px-5 py-4 font-heading font-bold">Total cost</th><th scope="col" class="px-5 py-4 font-heading font-bold">Notes</th></tr></thead>
+        <tbody class="divide-y divide-amber-100 bg-white">
+          <tr><th scope="row" class="px-5 py-4 font-heading text-navy font-bold align-top">Economical</th><td class="px-5 py-4 text-slate-600 align-top">Rs 2,700 / sft</td><td class="px-5 py-4 text-slate-600 align-top">Rs 6,075,000</td><td class="px-5 py-4 text-slate-600 align-top">Basic grey structure specs</td></tr>
+          <tr><th scope="row" class="px-5 py-4 font-heading text-navy font-bold align-top">Standard Grade</th><td class="px-5 py-4 text-slate-600 align-top">Rs 2,907 / sft</td><td class="px-5 py-4 text-slate-600 align-top">Rs 6,541,725</td><td class="px-5 py-4 text-slate-600 align-top">Itemised in the BOQ above</td></tr>
+          <tr><th scope="row" class="px-5 py-4 font-heading text-navy font-bold align-top">Premium</th><td class="px-5 py-4 text-slate-600 align-top">Rs 3,500 / sft</td><td class="px-5 py-4 text-slate-600 align-top">Rs 7,875,000</td><td class="px-5 py-4 text-slate-600 align-top">Upgraded material specs</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>
 
@@ -380,17 +392,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="max-w-4xl mx-auto px-5 sm:px-6">
     <h2 class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out font-heading text-2xl sm:text-3xl font-extrabold text-navy mb-3 tracking-tight">Covered Area Used for Each Plot Size</h2>
     <div class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out w-16 h-[3px] bg-gold mb-8 rounded-full"></div>
-    <p class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out text-slate-600 text-[15px] sm:text-base leading-relaxed mb-4">The starting quantities use about 90% of the plot per floor. If your drawings cover more or less, edit the quantities to match.</p>
+    <p class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out text-slate-600 text-[15px] sm:text-base leading-relaxed mb-4">The generator counts the full plot as covered area on each floor (width x depth), plus the stair room on the roof when you pick a mumty. If your drawings cover more or less, edit the quantities to match.</p>
     <div class="reveal opacity-0 translate-y-6 transition-all duration-700 ease-out overflow-x-auto rounded-2xl border border-amber-100 shadow-md shadow-slate-900/5 mb-6">
       <table class="w-full text-left text-sm sm:text-[15px]">
         <thead class="bg-navy text-white"><tr><th scope="col" class="px-5 py-4 font-heading font-bold">Plot size</th><th scope="col" class="px-5 py-4 font-heading font-bold">Single storey</th><th scope="col" class="px-5 py-4 font-heading font-bold">Double storey</th><th scope="col" class="px-5 py-4 font-heading font-bold">Double + mumty</th></tr></thead>
         <tbody class="divide-y divide-amber-100 bg-white">
-          <tr><th scope="row" class="px-5 py-4 font-heading text-navy font-bold align-top">3 Marla</th><td class="px-5 py-4 text-slate-600 align-top">610 sft</td><td class="px-5 py-4 text-slate-600 align-top">1,220 sft</td><td class="px-5 py-4 text-slate-600 align-top">1,370 sft</td></tr>
-          <tr><th scope="row" class="px-5 py-4 font-heading text-navy font-bold align-top">5 Marla</th><td class="px-5 py-4 text-slate-600 align-top">1,015 sft</td><td class="px-5 py-4 text-slate-600 align-top">2,030 sft</td><td class="px-5 py-4 text-slate-600 align-top">2,200 sft</td></tr>
-          <tr><th scope="row" class="px-5 py-4 font-heading text-navy font-bold align-top">7 Marla</th><td class="px-5 py-4 text-slate-600 align-top">1,420 sft</td><td class="px-5 py-4 text-slate-600 align-top">2,840 sft</td><td class="px-5 py-4 text-slate-600 align-top">3,030 sft</td></tr>
-          <tr><th scope="row" class="px-5 py-4 font-heading text-navy font-bold align-top">10 Marla</th><td class="px-5 py-4 text-slate-600 align-top">2,025 sft</td><td class="px-5 py-4 text-slate-600 align-top">4,050 sft</td><td class="px-5 py-4 text-slate-600 align-top">4,260 sft</td></tr>
-          <tr><th scope="row" class="px-5 py-4 font-heading text-navy font-bold align-top">1 Kanal</th><td class="px-5 py-4 text-slate-600 align-top">4,050 sft</td><td class="px-5 py-4 text-slate-600 align-top">8,100 sft</td><td class="px-5 py-4 text-slate-600 align-top">8,350 sft</td></tr>
-          <tr><th scope="row" class="px-5 py-4 font-heading text-navy font-bold align-top">2 Kanal</th><td class="px-5 py-4 text-slate-600 align-top">8,100 sft</td><td class="px-5 py-4 text-slate-600 align-top">16,200 sft</td><td class="px-5 py-4 text-slate-600 align-top">16,450 sft</td></tr>
+          <tr><th scope="row" class="px-5 py-4 font-heading text-navy font-bold align-top">3 Marla (20' x 34')</th><td class="px-5 py-4 text-slate-600 align-top">680 sft</td><td class="px-5 py-4 text-slate-600 align-top">1,360 sft</td><td class="px-5 py-4 text-slate-600 align-top">1,510 sft</td></tr>
+          <tr><th scope="row" class="px-5 py-4 font-heading text-navy font-bold align-top">5 Marla (25' x 45')</th><td class="px-5 py-4 text-slate-600 align-top">1,125 sft</td><td class="px-5 py-4 text-slate-600 align-top">2,250 sft</td><td class="px-5 py-4 text-slate-600 align-top">2,420 sft</td></tr>
+          <tr><th scope="row" class="px-5 py-4 font-heading text-navy font-bold align-top">7 Marla (30' x 52')</th><td class="px-5 py-4 text-slate-600 align-top">1,560 sft</td><td class="px-5 py-4 text-slate-600 align-top">3,120 sft</td><td class="px-5 py-4 text-slate-600 align-top">3,310 sft</td></tr>
+          <tr><th scope="row" class="px-5 py-4 font-heading text-navy font-bold align-top">10 Marla (35' x 65')</th><td class="px-5 py-4 text-slate-600 align-top">2,275 sft</td><td class="px-5 py-4 text-slate-600 align-top">4,550 sft</td><td class="px-5 py-4 text-slate-600 align-top">4,760 sft</td></tr>
+          <tr><th scope="row" class="px-5 py-4 font-heading text-navy font-bold align-top">1 Kanal (50' x 90')</th><td class="px-5 py-4 text-slate-600 align-top">4,500 sft</td><td class="px-5 py-4 text-slate-600 align-top">9,000 sft</td><td class="px-5 py-4 text-slate-600 align-top">9,250 sft</td></tr>
+          <tr><th scope="row" class="px-5 py-4 font-heading text-navy font-bold align-top">2 Kanal (75' x 120')</th><td class="px-5 py-4 text-slate-600 align-top">9,000 sft</td><td class="px-5 py-4 text-slate-600 align-top">18,000 sft</td><td class="px-5 py-4 text-slate-600 align-top">18,250 sft</td></tr>
         </tbody>
       </table>
     </div>
